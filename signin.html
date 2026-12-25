@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Daylist sign-in</title>
+<style>
+  :root { color-scheme: light dark }
+  body { font: 17px/1.6 system-ui, sans-serif; max-width: 30rem; margin: 4rem auto; padding: 0 1.25rem; text-align: center }
+  a { display: inline-block; padding: .8rem 1.6rem; border-radius: 2rem; background: #2564cf; color: #fff; text-decoration: none }
+</style>
+<h1>Daylist</h1>
+<p id="text">Open this page by signing in from the Daylist app.</p>
+<a id="open" hidden>Return to Daylist</a>
+<script>
+  // Google's answer is in the fragment, which browsers never send to a web server.
+  // The link names the app's package, so no other app can receive it.
+  const answer = new URLSearchParams(location.hash.slice(1))
+  if (answer.has("state")) {
+    const pass = new URLSearchParams()
+    for (const k of ["state", "id_token", "error"]) if (answer.has(k)) pass.set(k, answer.get(k))
+    const link = document.getElementById("open")
+    link.href = "intent://gauth?" + pass + "#Intent;scheme=daylist;package=app.daylist;end"
+    link.hidden = false
+    document.getElementById("text").textContent = answer.has("id_token") ? "You are signed in." : "Sign-in was cancelled."
+    history.replaceState(null, "", location.pathname)
+    location.href = link.href
+  }
+</script>
